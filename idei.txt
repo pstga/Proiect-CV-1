@@ -1,0 +1,4 @@
+- sablonizare tabla goala cu hexagoane, get templates pt fiecare piesa
+- matrice diff pt fiecare piesa adaugata?
+- mentinere in vector in set de 20 pozitiile fiecarei piese adaugate
+- functie calculare scor
