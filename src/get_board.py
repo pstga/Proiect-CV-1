@@ -3,7 +3,7 @@ import numpy as np
 from pathlib import Path
 import sys
 
-OUTPUT_SIZE = 1024
+WARPED_BOARD_SIZE = 1024
 def order_corners(pts):
     pts = np.array(pts, dtype=np.float32).reshape(4, 2)
     s = pts.sum(axis=1)
@@ -36,7 +36,7 @@ def find_board_corners(img):
     box = cv2.boxPoints(rect)
     return order_corners(box)
 
-def warp_to_square(img, corners, size=OUTPUT_SIZE):
+def warp_to_square(img, corners, size=WARPED_BOARD_SIZE):
     dst = np.array([
         [0, 0],
         [size - 1, 0],
@@ -46,7 +46,7 @@ def warp_to_square(img, corners, size=OUTPUT_SIZE):
     m = cv2.getPerspectiveTransform(corners, dst)
     return cv2.warpPerspective(img, m, (size, size))
 
-def extract_board(img_path, size=OUTPUT_SIZE):
+def extract_board(img_path, size=WARPED_BOARD_SIZE):
     img = cv2.imread(str(img_path))
     if img is None:
         raise ValueError(f"problema la citire: {img_path}")
