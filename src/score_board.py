@@ -3,7 +3,6 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
 COLOR_ORDER = ["R", "G", "O", "B", "Y", "P"]
 MAX_SCORE = 18
 FIRST_COLUMN_X, COLUMN_SPACING_X = 672.0, 119.0
@@ -68,33 +67,3 @@ def match_game(move_points, boards):
         out.append(match_board(cand, boards))
         p = 1 - p
     return out
-
-def parse_score(line):
-    pts = {}
-    for t in line.split():
-        if t != "-":
-            pts[t[-1]] = int(t[:-1])
-    return pts
-
-def check(truth_dir, score_dir, games):
-    boards = read_score_boards(score_dir)
-    hit = tot = 0
-    for g in games:
-        mp = Path(truth_dir) / f"{g}_mapare_table_scor.txt"
-        if not mp.exists():
-            continue
-        truth = [ln.split()[1] for ln in mp.read_text().splitlines() if ln.strip()]
-        pts = [parse_score((Path(truth_dir) / f"{g}_{m:02d}.txt").read_text().splitlines()[2])
-               for m in range(1, len(truth) + 1)]
-        pred = match_game(pts, boards)
-        for m, (a, b) in enumerate(zip(pred, truth), 1):
-            tot += 1
-            hit += a == b
-            if a != b:
-                print(f"  MISS {g}_{m:02d}: pred={a} {boards[a]} truth={b} {boards[b]}")
-    print(f"potriviri corecte: {hit}/{tot}")
-
-if __name__ == "__main__":
-    check(ROOT / "antrenare" / "table-joc", ROOT / "antrenare" / "table-scor", range(1, 6))
-    check(ROOT / "evaluare" / "fisiere_solutie" / "fake-test-ground-truth",
-          ROOT / "evaluare" / "fake_test" / "table-scor", [1])

@@ -5,8 +5,7 @@ import argparse
 from pathlib import Path
 
 from detect_moves import (ROOT, WARPED_BOARDS_DIR, EMPTY_BOARD_IMAGE, GROUND_TRUTH_DIR,
-                          load_cells, detect_move, NUMBER_OF_GAMES, NUMBER_OF_MOVES)
-
+                          load_cells, NUMBER_OF_GAMES, NUMBER_OF_MOVES)
 COLOR_REFERENCE_FILE = ROOT / "output" / "color_ref.json"
 COLOR_LETTERS = ["R", "G", "O", "B", "Y", "P"]
 HUE_DISK_RADIUS = 22    # raza discului
@@ -40,7 +39,6 @@ def dominant_hue(hsv_px):
 def window_to_hsv(img, x, y, r):
     pad = cv2.copyMakeBorder(img, r, r, r, r, cv2.BORDER_CONSTANT, value=0)
     return cv2.cvtColor(pad[y:y + 2 * r + 1, x:x + 2 * r + 1], cv2.COLOR_BGR2HSV)
-
 
 def symbol_mask(hsv, min_area=SYMBOL_MIN_AREA):
     n = hsv.shape[0]
@@ -88,14 +86,11 @@ def white_balance(img):
         gain[clip] = np.minimum(gain[clip], gain[~clip].mean())
     return np.clip(img * gain, 0, 255).astype(np.uint8)
 
-
 #preprocesare
 def load_board(path):
     return white_balance(cv2.imread(str(path)))
 def board_path(game, move):
     return WARPED_BOARDS_DIR / f"{game}_{move:02d}.jpg"
-
-
 def truth_placements(game, move):
     txt = GROUND_TRUTH_DIR / f"{game}_{move:02d}.txt"
     lines = [ln.strip() for ln in txt.read_text().splitlines() if ln.strip()]
@@ -128,7 +123,6 @@ def calibrate(cells, games):
         if vals:
             refs[c] = circ_mean(vals)
     return refs
-
 
 def save_refs(refs):
     COLOR_REFERENCE_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -199,7 +193,6 @@ def main():
     save_refs(refs)
     print(f"\nculori corecte: {hit}/{tot} = {hit / tot:.1%}")
     print(f"centroizi salvati: {COLOR_REFERENCE_FILE}")
-
 
 if __name__ == "__main__":
     main()

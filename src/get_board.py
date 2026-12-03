@@ -1,7 +1,5 @@
 import cv2
 import numpy as np
-from pathlib import Path
-import sys
 
 WARPED_BOARD_SIZE = 1024
 def order_corners(pts):
@@ -54,27 +52,3 @@ def extract_board(img_path, size=WARPED_BOARD_SIZE):
     if corners is None:
         raise RuntimeError(f"nu a detectat board la: {img_path}")
     return warp_to_square(img, corners, size)
-
-if __name__ == "__main__":
-    input_dir = Path("../antrenare/table-joc")
-    output_dir = Path("../output/boards")
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    images = sorted(input_dir.glob("*.jpg"))
-    if not images:
-        print(f"No .jpg images found in {input_dir}", file=sys.stderr)
-        sys.exit(1)
-
-    ok = fail = 0
-    for path in images:
-        try:
-            board = extract_board(path)
-            out_path = output_dir / path.name
-            cv2.imwrite(str(out_path), board)
-            print(f"OK   {path.name}")
-            ok += 1
-        except Exception as e:
-            print(f"FAIL {path.name}: {e}", file=sys.stderr)
-            fail += 1
-
-    print(f"\n{ok} OK, {fail} failed")

@@ -26,7 +26,6 @@ COLORED_START_CELLS = {
     (10, 0): "Y", (10, 5): "O",
 }
 
-
 def make_empty_warp(out_path):
     src = ROOT / "imagini_auxiliare" / "tabla_joc_1.jpg"
     img = cv2.imread(str(src))
@@ -64,25 +63,6 @@ def build_grid(center_x=BOARD_CENTER_X, center_y=BOARD_CENTER_Y,
                 next_idx += 1
     return cells, index_xy, colored_xy
 
-# incercuim pe centrul celulei (stim si ala in teorie unde e ca stim unde e celula si cat de mare e; e mostly for sanity check
-def draw_overlay(board, cells):
-    vis = board.copy()
-    for c in cells:
-        p = (int(round(c["x"])), int(round(c["y"])))
-        if c["kind"] == "color":
-            cv2.circle(vis, p, 16, (0, 255, 255), 2)
-            txt = str(c["label"])
-            color = (0, 255, 255)
-        else:
-            cv2.circle(vis, p, 2, (0, 0, 255), -1)
-            txt = str(c["label"])
-            color = (0, 0, 255)
-        cv2.putText(vis, txt, (p[0] - 11, p[1] + 5),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.42, (255, 255, 255), 3, cv2.LINE_AA)
-        cv2.putText(vis, txt, (p[0] - 11, p[1] + 5),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.42, color, 1, cv2.LINE_AA)
-    return vis
-
 # aici salvam configuratia efectiva a hartii/tablei de joc pentru move detection si ce facem mai departe
 def save_grid_map(index_xy, colored_xy, path=None):
     path = path or ROOT / "output" / "grid_map.json"
@@ -97,24 +77,3 @@ def save_grid_map(index_xy, colored_xy, path=None):
     with open(path, "w") as f:
         json.dump(payload, f, indent=2)
     print(f"mapare scrisa: {path}")
-
-
-if __name__ == "__main__":
-    dbg = ROOT / "output" / "calib_debug"
-    empty = dbg / "empty_warp.png"
-    board = cv2.imread(str(empty))
-    if board is None:
-        print("generez tabla goala warp-uita ...")
-        board = make_empty_warp(empty)
-
-    cells, index_xy, colored_xy = build_grid()
-    assert len(index_xy) == 85, f"asteptam 85 celule de joc, avem {len(index_xy)}"
-    assert len(colored_xy) == 6, f"asteptam 6 celule colorate, avem {len(colored_xy)}"
-    print(f"celule: {len(cells)} total | {len(index_xy)} de joc | {len(colored_xy)} colorate")
-
-    vis = draw_overlay(board, cells)
-    out = dbg / "grid_overlay.png"
-    cv2.imwrite(str(out), vis)
-    print(f"overlay scris: {out}")
-
-    save_grid_map(index_xy, colored_xy)
